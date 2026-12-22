@@ -1,0 +1,65 @@
+package de.cech12.woodenhopper.gametest;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+
+import java.util.Optional;
+
+/**
+ * Loader specific operations that the game tests need, but that cannot be done with vanilla code alone.
+ * Each loader provides an implementation in its gametest source set (see META-INF/services).
+ */
+public interface IGameTestPlatform {
+
+    /**
+     * Changes all config values of the mod at runtime, as if a server admin changed the config file.
+     * Loaders with a validating config system (Forge, NeoForge) must apply their range correction here.
+     *
+     * @param values raw config values
+     * @return previous stored config values, to restore them exactly
+     */
+    ConfigValues setConfig(ConfigValues values);
+
+    /**
+     * Reads the defaults of all options from the config definition of the loader (Forge/NeoForge: the config spec,
+     * Fabric: the initial values of the config class), not from the current config values.
+     *
+     * @return default values of the config definition
+     */
+    ConfigValues defaultConfig();
+
+    /**
+     * Reads the values of the config service while no config is loaded (e.g. in the main menu or during startup).
+     *
+     * @return values of the config service without a loaded config, empty if the config of the loader is always loaded
+     */
+    Optional<ConfigValues> configWhileNotLoaded();
+
+    /**
+     * Inserts items into a block through the item API of the loader (Fabric: Transfer API storage, Forge: item
+     * handler capability, NeoForge: resource handler capability), like pipes of other mods do.
+     *
+     * @param level level
+     * @param pos absolute position of the block
+     * @param side side of the block that is accessed
+     * @param stack items to insert (not changed)
+     * @param simulate true to only simulate the insertion (transaction APIs: the transaction is aborted)
+     * @return items that were not inserted
+     */
+    ItemStack insertItems(ServerLevel level, BlockPos pos, Direction side, ItemStack stack, boolean simulate);
+
+    /**
+     * Extracts items of any kind from a block through the item API of the loader.
+     *
+     * @param level level
+     * @param pos absolute position of the block
+     * @param side side of the block that is accessed
+     * @param amount maximum number of items
+     * @param simulate true to only simulate the extraction (transaction APIs: the transaction is aborted)
+     * @return extracted items
+     */
+    ItemStack extractItems(ServerLevel level, BlockPos pos, Direction side, int amount, boolean simulate);
+
+}
