@@ -63,9 +63,6 @@ public final class PersistenceTests {
             hopper.setItem(slot, named.copyWithCount(42 - slot));
         }
         hopper.setTransferCooldown(7);
-        ItemStack nameSource = new ItemStack(TestUtils.hopperItem());
-        nameSource.set(DataComponents.CUSTOM_NAME, Component.literal("My Hopper"));
-        // only the name: applying components also sets the content
         CompoundTag tag = hopper.saveWithFullMetadata(helper.getLevel().registryAccess());
         tag.putString("CustomName", "My Hopper");
         WoodenHopperBlockEntity loaded = (WoodenHopperBlockEntity) BlockEntity.loadStatic(hopper.getBlockPos(), hopper.getBlockState(), tag, helper.getLevel().registryAccess());

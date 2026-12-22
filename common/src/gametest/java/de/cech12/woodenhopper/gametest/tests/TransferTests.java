@@ -16,6 +16,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
@@ -68,6 +69,7 @@ public final class TransferTests {
         tests.add("transfer/ignores_other_entities", TransferTests::ignoresOtherEntities);
         tests.add("transfer/redstone_signal_stops_hopper", TransferTests::redstoneSignalStopsHopper);
         tests.add("transfer/hopper_placed_next_to_signal_is_stopped", TransferTests::hopperPlacedNextToSignalIsStopped);
+        tests.add("transfer/hopper_without_level_does_nothing", TransferTests::hopperWithoutLevelDoesNothing);
         tests.add("transfer/waits_for_cooldown", TransferTests::waitsForCooldown);
         tests.add("transfer/chained_hoppers_share_the_cooldown", TransferTests::chainedHoppersShareTheCooldown);
         tests.add("transfer/longer_cooldown_is_kept", TransferTests::longerCooldownIsKept);
@@ -536,6 +538,18 @@ public final class TransferTests {
         TestUtils.operate(hopper);
         KnownIssues.run(helper, "KI-9: hoppers placed next to a redstone signal are not stopped", Platforms.ALL, () ->
                 helper.assertTrue(destination.isEmpty(), "a hopper placed next to a redstone signal pushes items"));
+    }
+
+    /** A hopper that is not (yet) part of a level does nothing instead of crashing. */
+    public static void hopperWithoutLevelDoesNothing(GameTestHelper helper) {
+        BlockPos pos = helper.absolutePos(HOPPER);
+        WoodenHopperBlockEntity hopper = (WoodenHopperBlockEntity) Services.REGISTRY.getNewBlockEntity(pos, TestUtils.hopperState(Direction.DOWN));
+        ItemEntity item = new ItemEntity(helper.getLevel(), pos.getX(), pos.getY(), pos.getZ(), new ItemStack(Items.APPLE));
+        WoodenHopperBlockEntity.tick(null, hopper);
+        hopper.onItemEntityIsCaptured(item);
+        helper.assertTrue(hopper.isEmpty(), "a hopper without level picked up an item");
+        helper.assertValueEqual(item.getItem().getCount(), 1, "items in the world");
+        helper.succeed();
     }
 
     /** After an operation nothing happens until the configured number of ticks has passed. */

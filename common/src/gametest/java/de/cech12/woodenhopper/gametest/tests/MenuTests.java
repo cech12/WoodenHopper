@@ -1,15 +1,18 @@
 package de.cech12.woodenhopper.gametest.tests;
 
 import de.cech12.woodenhopper.blockentity.WoodenHopperBlockEntity;
+import de.cech12.woodenhopper.gametest.GameTestPlatform;
 import de.cech12.woodenhopper.gametest.KnownIssues;
 import de.cech12.woodenhopper.gametest.Platforms;
 import de.cech12.woodenhopper.gametest.TestUtils;
 import de.cech12.woodenhopper.gametest.WoodenHopperGameTests;
 import de.cech12.woodenhopper.inventory.WoodenHopperContainer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
@@ -45,6 +48,7 @@ public final class MenuTests {
 
     public static void register(WoodenHopperGameTests.TestCollector tests) {
         tests.add("menu/opens_on_right_click", MenuTests::opensOnRightClick);
+        tests.add("menu/spectator_can_look_inside", MenuTests::spectatorCanLookInside);
         tests.add("menu/does_not_open_without_block_entity", MenuTests::doesNotOpenWithoutBlockEntity);
         tests.add("menu/locked_hopper_does_not_open", MenuTests::lockedHopperDoesNotOpen);
         tests.add("menu/closes_when_too_far_away", MenuTests::closesWhenTooFarAway);
@@ -72,7 +76,7 @@ public final class MenuTests {
         return (WoodenHopperContainer) player.containerMenu;
     }
 
-    private static ServerPlayer player(GameTestHelper helper) {
+    private static TestUtils.TestPlayer player(GameTestHelper helper) {
         return TestUtils.player(helper, GameType.SURVIVAL, ItemStack.EMPTY);
     }
 
@@ -89,11 +93,11 @@ public final class MenuTests {
         return stack.is(item) ? stack.getCount() : 0;
     }
 
-    /** A right-click opens the menu with the name of the hopper and counts the vanilla statistic, a spectator can look inside, too. */
+    /** A right-click opens the menu with the (custom) name of the hopper and counts the vanilla statistic. */
     public static void opensOnRightClick(GameTestHelper helper) {
         WoodenHopperBlockEntity hopper = TestUtils.placeHopper(helper);
         hopper.setItem(0, new ItemStack(Items.APPLE, 3));
-        ServerPlayer player = player(helper);
+        TestUtils.TestPlayer player = player(helper);
         InteractionResult result = rightClick(helper, player, HOPPER);
         helper.assertTrue(result.consumesAction(), "the right-click was not consumed: " + result);
         helper.assertTrue(player.containerMenu instanceof WoodenHopperContainer, "the hopper menu was not opened");
@@ -101,6 +105,30 @@ public final class MenuTests {
         helper.assertValueEqual(player.getStats().getValue(Stats.CUSTOM.get(Stats.INSPECT_HOPPER)), 1, "statistic \"hoppers searched\"");
         player.doCloseContainer();
         helper.assertTrue(player.containerMenu == player.inventoryMenu, "the menu was not closed");
+        helper.assertValueEqual(player.menuTitle(), Component.translatable("block.woodenhopper.wooden_hopper"), "title of the menu");
+        Component name = Component.literal("My Hopper");
+        ItemStack named = new ItemStack(TestUtils.hopperItem());
+        named.set(DataComponents.CUSTOM_NAME, name);
+        hopper.applyComponentsFromItemStack(named);
+        rightClick(helper, player, HOPPER);
+        helper.assertValueEqual(player.menuTitle(), name, "title of the menu of a renamed hopper");
+        helper.succeed();
+    }
+
+    /** Spectators can look into a hopper (without loot table) like into every vanilla container. */
+    public static void spectatorCanLookInside(GameTestHelper helper) {
+        WoodenHopperBlockEntity hopper = TestUtils.placeHopper(helper);
+        hopper.setItem(0, new ItemStack(Items.APPLE, 3));
+        ServerPlayer spectator = TestUtils.player(helper, GameType.SPECTATOR, ItemStack.EMPTY);
+        spectator.setGameMode(GameType.SPECTATOR); // useItemOn reads the stored game mode
+        KnownIssues.check(helper, "KI-11: the right-click of a spectator throws an exception", Set.of(Platforms.FABRIC), () ->
+                TestUtils.noException(helper, "right-click of a spectator", () -> rightClick(helper, spectator, HOPPER)));
+        if (Platforms.isFabric()) { // remove together with KI-11
+            helper.succeed();
+            return;
+        }
+        helper.assertTrue(spectator.containerMenu instanceof WoodenHopperContainer, "the hopper menu was not opened");
+        helper.assertValueEqual(spectator.containerMenu.getSlot(0).getItem().getCount(), 3, "apples in the menu");
         helper.succeed();
     }
 
@@ -142,12 +170,12 @@ public final class MenuTests {
         helper.succeed();
     }
 
-    /** The menu that the client creates has the same slots as the one of the server: hopper slots, inventory, hotbar. */
+    /** The menu that the client creates with the registered menu type has the same slots as the one of the server: hopper slots, inventory, hotbar. */
     public static void clientMenuHasTheSameSlots(GameTestHelper helper) {
         TestUtils.placeHopper(helper);
         ServerPlayer player = player(helper);
         AbstractContainerMenu server = open(helper, player);
-        AbstractContainerMenu client = new WoodenHopperContainer(1, player.getInventory());
+        AbstractContainerMenu client = GameTestPlatform.INSTANCE.createClientMenu(1, player.getInventory());
         helper.assertTrue(client.getType() == server.getType(), "different menu types");
         helper.assertValueEqual(server.slots.size(), TestUtils.SLOTS + PLAYER_SLOTS, "number of slots");
         helper.assertValueEqual(client.slots.size(), server.slots.size(), "number of client slots");

@@ -1,8 +1,11 @@
 package de.cech12.woodenhopper.gametest;
 
+import de.cech12.woodenhopper.Constants;
+import de.cech12.woodenhopper.inventory.WoodenHopperContainer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Optional;
@@ -61,5 +64,16 @@ public interface IGameTestPlatform {
      * @return extracted items
      */
     ItemStack extractItems(ServerLevel level, BlockPos pos, Direction side, int amount, boolean simulate);
+
+    /**
+     * Creates the menu with the registered menu type, like the client does when the server opens it.
+     *
+     * @param containerId menu id
+     * @param inventory inventory of the player
+     * @return client side menu
+     */
+    default WoodenHopperContainer createClientMenu(int containerId, Inventory inventory) {
+        return Constants.WOODEN_HOPPER_MENU_TYPE.get().create(containerId, inventory);
+    }
 
 }

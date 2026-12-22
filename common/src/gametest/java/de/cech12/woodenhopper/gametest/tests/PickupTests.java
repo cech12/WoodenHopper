@@ -81,11 +81,9 @@ public final class PickupTests {
                 .thenWaitUntil(() -> helper.assertValueEqual(comparatorSignal(helper, comparatorPos), 1, "test setup broken: comparator signal of an almost empty hopper"))
                 .thenExecute(() -> {
                     ItemEntity item = TestUtils.spawnItemAbove(helper, HOPPER, new ItemStack(Items.APPLE, 64));
-                    for (int slot = 1; slot < TestUtils.SLOTS; slot++) {
-                        hopper.setItem(slot, new ItemStack(Items.APPLE, 64));
-                    }
+                    // no setItem here: it would update the comparator and hide the bug
                     TestUtils.operate(hopper);
-                    TestUtils.assertCount(helper, hopper, Items.APPLE, 64 * TestUtils.SLOTS, "the hopper");
+                    TestUtils.assertCount(helper, hopper, Items.APPLE, 64, "the hopper");
                     item.discard();
                 })
                 .thenIdle(10)

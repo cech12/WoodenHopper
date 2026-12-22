@@ -9,6 +9,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerPlayer;
@@ -16,6 +17,7 @@ import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -26,6 +28,7 @@ import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.OptionalInt;
 import java.util.UUID;
 
 /**
@@ -148,19 +151,9 @@ public final class TestUtils {
      * Creates a server player (not added to the level) with a network connection that discards all packets, so menus
      * can be opened like in a real game. It holds the given stack in its main hand and stands next to the hopper.
      */
-    public static ServerPlayer player(GameTestHelper helper, GameType gameType, ItemStack mainHand) {
+    public static TestPlayer player(GameTestHelper helper, GameType gameType, ItemStack mainHand) {
         GameProfile profile = new GameProfile(UUID.randomUUID(), "test-mock-player");
-        ServerPlayer player = new ServerPlayer(helper.getLevel().getServer(), helper.getLevel(), profile, ClientInformation.createDefault()) {
-            @Override
-            public GameType gameMode() {
-                return gameType;
-            }
-
-            @Override
-            public boolean isClientAuthoritative() {
-                return false;
-            }
-        };
+        TestPlayer player = new TestPlayer(helper, profile, gameType);
         gameType.updatePlayerAbilities(player.getAbilities());
         Connection connection = new Connection(PacketFlow.SERVERBOUND);
         new EmbeddedChannel(connection);
@@ -169,6 +162,39 @@ public final class TestUtils {
         player.snapTo(pos.x, pos.y, pos.z, 0, 0);
         player.setItemInHand(InteractionHand.MAIN_HAND, mainHand);
         return player;
+    }
+
+    /** Player with a fixed game mode that remembers the title of the last opened menu (sent to the client only). */
+    public static final class TestPlayer extends ServerPlayer {
+
+        private final GameType gameType;
+        private Component menuTitle;
+
+        private TestPlayer(GameTestHelper helper, GameProfile profile, GameType gameType) {
+            super(helper.getLevel().getServer(), helper.getLevel(), profile, ClientInformation.createDefault());
+            this.gameType = gameType;
+        }
+
+        @Override
+        public GameType gameMode() {
+            return this.gameType;
+        }
+
+        @Override
+        public boolean isClientAuthoritative() {
+            return false;
+        }
+
+        @Override
+        public OptionalInt openMenu(MenuProvider provider) {
+            this.menuTitle = provider == null ? null : provider.getDisplayName();
+            return super.openMenu(provider);
+        }
+
+        /** @return title of the last opened menu, null if none was opened */
+        public Component menuTitle() {
+            return this.menuTitle;
+        }
     }
 
     /**

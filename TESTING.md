@@ -158,6 +158,7 @@ are affected by a known issue (see below).
 | Entities without inventory and dying entities are ignored | `transfer/ignores_other_entities` |
 | A redstone signal stops the hopper | `transfer/redstone_signal_stops_hopper` |
 | A hopper placed next to an active signal is stopped from the beginning | `transfer/hopper_placed_next_to_signal_is_stopped` (KI-9) |
+| A hopper without level does nothing | `transfer/hopper_without_level_does_nothing` |
 | Waits for the configured cooldown between two operations, also in real time | `transfer/waits_for_cooldown`, `transfer/moves_items_in_real_time` |
 | Chained hoppers pass items on with constant speed and lose nothing (in real time) | `transfer/chained_hoppers_share_the_cooldown`, `transfer/hopper_chain_loses_no_items` |
 | A running cooldown that is longer than the configured one is not shortened | `transfer/longer_cooldown_is_kept` (KI-10) |
@@ -188,9 +189,10 @@ are affected by a known issue (see below).
 | Feature | Test(s) |
 |---|---|
 | Opens on right-click with the (custom) name and counts the statistic, does not crash without block entity | `menu/opens_on_right_click`, `menu/does_not_open_without_block_entity` |
+| Spectators can look inside | `menu/spectator_can_look_inside` (KI-11) |
 | Spectators cannot open a hopper with an unopened loot table | `menu/locked_hopper_does_not_open` |
 | Closes when the player is too far away or the hopper is gone | `menu/closes_when_too_far_away` |
-| The menu of the client has the same slots | `menu/client_menu_has_the_same_slots` |
+| The menu that the client creates with the registered menu type has the same slots | `menu/client_menu_has_the_same_slots` |
 | Shift-click into the hopper: empty, same item, partly, full ([#50](https://github.com/cech12/WoodenHopper/issues/50)) | `menu/shift_click_into_hopper`, `menu/shift_click_into_hopper_with_same_item`, `menu/shift_click_into_hopper_partly`, `menu/shift_click_into_full_hopper` |
 | Shift-click out of the hopper: everything, partly, full inventory | `menu/shift_click_out_of_hopper`, `menu/shift_click_out_of_hopper_partly` (KI-8), `menu/shift_click_out_of_hopper_with_full_inventory` |
 | Normal clicks: take, split, place, add, swap, hotbar key, double-click | `menu/clicks_move_items` |
@@ -249,6 +251,7 @@ These bugs were found by the tests and are not fixed yet. Their tests are marked
 | KI-8 | NeoForge | Shift-click out of the hopper duplicates items if only a part fits into the player inventory | `getItem` returns a copy, so the reduced stack is not written back (related to [#50](https://github.com/cech12/WoodenHopper/issues/50)) |
 | KI-9 | all | A hopper placed next to an active redstone signal keeps working until its block state changes or the chunk is reloaded | `updateHopper` uses the cached block state of the block entity, which is outdated after placing; vanilla uses the state of the level |
 | KI-10 | NeoForge | A running cooldown longer than the configured one is shortened when the empty hopper gets an item | `onTransfer` does not check `mayNotTransfer()` |
+| KI-11 | Fabric | The right-click of a spectator on the hopper throws an exception and does not open it | Vanilla opens the block entity itself for spectators, but the extended menu type of the mod needs an `ExtendedMenuProvider` |
 
 ## Code coverage
 
@@ -257,14 +260,14 @@ Every `runGameTestServer` run measures the coverage of the mod classes with JaCo
 
 | Loader | Lines | Instructions | Branches |
 |---|---|---|---|
-| Fabric | 95.9% | 96.7% | 85.5% |
-| Forge | 98.2% | 98.2% | 88.1% |
-| NeoForge | 98.6% | 97.9% | 85.2% |
+| Fabric | 95.9% | 97.1% | 86.8% |
+| Forge | 98.2% | 98.5% | 89.2% |
+| NeoForge | 98.6% | 98.3% | 86.2% |
 
 Not measured: the client classes (`client`, `compat`) and the mixin (its code runs inside a Minecraft class; the
 shift-click tests check its behavior). The rest cannot be reached in a game test:
 
-- client side branches (`level.isClientSide()`, screen registration on Forge) and checks for a missing level
+- client side branches (`level.isClientSide()`, screen registration on Forge)
 - `setItems` and, on Fabric, `WoodenHopperBlock#useWithoutItem` (overridden) are never called
 - branches for more than one slot, and defensive checks that are always true or false (e.g. `canPlaceItem`, a block
   entity that is missing although the block has one)
