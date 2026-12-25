@@ -7,8 +7,13 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Optional;
+import java.util.function.BiFunction;
 
 /**
  * Loader specific operations that the game tests need, but that cannot be done with vanilla code alone.
@@ -75,5 +80,14 @@ public interface IGameTestPlatform {
     default WoodenHopperContainer createClientMenu(int containerId, Inventory inventory) {
         return Constants.WOODEN_HOPPER_MENU_TYPE.get().create(containerId, inventory);
     }
+
+    /**
+     * Creates a block entity type for a test container. The vanilla constructor is private before Minecraft 26.2.
+     *
+     * @param factory constructor of the block entity
+     * @param block block of the block entity
+     * @return block entity type
+     */
+    <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(BiFunction<BlockPos, BlockState, T> factory, Block block);
 
 }

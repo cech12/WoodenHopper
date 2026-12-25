@@ -2,8 +2,6 @@ package de.cech12.woodenhopper.gametest.tests;
 
 import de.cech12.woodenhopper.blockentity.WoodenHopperBlockEntity;
 import de.cech12.woodenhopper.gametest.GameTestPlatform;
-import de.cech12.woodenhopper.gametest.KnownIssues;
-import de.cech12.woodenhopper.gametest.Platforms;
 import de.cech12.woodenhopper.gametest.TestUtils;
 import de.cech12.woodenhopper.gametest.WoodenHopperGameTests;
 import de.cech12.woodenhopper.inventory.WoodenHopperContainer;
@@ -21,7 +19,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -30,8 +28,6 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-
-import java.util.Set;
 
 /**
  * Opening the hopper and moving items in its menu.
@@ -81,7 +77,7 @@ public final class MenuTests {
     }
 
     private static void shiftClick(ServerPlayer player, int menuSlot) {
-        player.containerMenu.clicked(menuSlot, 0, ContainerInput.QUICK_MOVE, player);
+        player.containerMenu.clicked(menuSlot, 0, ClickType.QUICK_MOVE, player);
     }
 
     private static void assertTotal(GameTestHelper helper, WoodenHopperBlockEntity hopper, ServerPlayer player, Item item, int expected) {
@@ -121,12 +117,7 @@ public final class MenuTests {
         hopper.setItem(0, new ItemStack(Items.APPLE, 3));
         ServerPlayer spectator = TestUtils.player(helper, GameType.SPECTATOR, ItemStack.EMPTY);
         spectator.setGameMode(GameType.SPECTATOR); // useItemOn reads the stored game mode
-        KnownIssues.check(helper, "KI-11: the right-click of a spectator throws an exception", Set.of(Platforms.FABRIC), () ->
-                TestUtils.noException(helper, "right-click of a spectator", () -> rightClick(helper, spectator, HOPPER)));
-        if (Platforms.isFabric()) { // remove together with KI-11
-            helper.succeed();
-            return;
-        }
+        TestUtils.noException(helper, "right-click of a spectator", () -> rightClick(helper, spectator, HOPPER));
         helper.assertTrue(spectator.containerMenu instanceof WoodenHopperContainer, "the hopper menu was not opened");
         helper.assertValueEqual(spectator.containerMenu.getSlot(0).getItem().getCount(), 3, "apples in the menu");
         helper.succeed();
@@ -275,8 +266,8 @@ public final class MenuTests {
         player.getInventory().setItem(0, new ItemStack(Items.APPLE, 54));
         shiftClick(player, 0);
         TestUtils.assertCount(helper, player.getInventory(), Items.APPLE, 64, "the player inventory");
-        KnownIssues.run(helper, "KI-8: shift-click out of the hopper duplicates items if only a part fits", Set.of(Platforms.NEOFORGE), () ->
-                TestUtils.assertCount(helper, hopper, Items.APPLE, 30, "the hopper"));
+        TestUtils.assertCount(helper, hopper, Items.APPLE, 30, "the hopper");
+        helper.succeed();
     }
 
     /** With a full player inventory the content stays in the hopper. */
@@ -298,30 +289,30 @@ public final class MenuTests {
         hopper.setItem(0, new ItemStack(Items.APPLE, 10));
         ServerPlayer player = player(helper);
         AbstractContainerMenu menu = open(helper, player);
-        menu.clicked(0, 1, ContainerInput.PICKUP, player); // right-click takes half
+        menu.clicked(0, 1, ClickType.PICKUP, player); // right-click takes half
         step(helper, hopper, menu, 5, 5, "taking half");
-        menu.clicked(0, 1, ContainerInput.PICKUP, player); // right-click with items places one
+        menu.clicked(0, 1, ClickType.PICKUP, player); // right-click with items places one
         step(helper, hopper, menu, 6, 4, "placing one item");
-        menu.clicked(0, 0, ContainerInput.PICKUP, player); // left-click places all
+        menu.clicked(0, 0, ClickType.PICKUP, player); // left-click places all
         step(helper, hopper, menu, 10, 0, "placing all items");
-        menu.clicked(0, 0, ContainerInput.PICKUP, player); // left-click takes all
+        menu.clicked(0, 0, ClickType.PICKUP, player); // left-click takes all
         step(helper, hopper, menu, 0, 10, "taking all items");
-        menu.clicked(0, 0, ContainerInput.PICKUP, player);
+        menu.clicked(0, 0, ClickType.PICKUP, player);
         step(helper, hopper, menu, 10, 0, "placing all items into an empty slot");
         menu.setCarried(new ItemStack(Items.STICK, 3));
-        menu.clicked(0, 0, ContainerInput.PICKUP, player); // swap with the carried items
+        menu.clicked(0, 0, ClickType.PICKUP, player); // swap with the carried items
         TestUtils.assertCount(helper, hopper, Items.STICK, 3, "the hopper after swapping");
         step(helper, hopper, menu, 0, 10, "swapping");
-        menu.clicked(0, 0, ContainerInput.PICKUP, player);
+        menu.clicked(0, 0, ClickType.PICKUP, player);
         menu.setCarried(ItemStack.EMPTY);
         step(helper, hopper, menu, 10, 0, "swapping back");
-        menu.clicked(0, 4, ContainerInput.SWAP, player); // hotbar key 5
+        menu.clicked(0, 4, ClickType.SWAP, player); // hotbar key 5
         TestUtils.assertCount(helper, player.getInventory(), Items.APPLE, 10, "the hotbar");
         step(helper, hopper, menu, 0, 0, "moving to the hotbar");
-        menu.clicked(0, 4, ContainerInput.SWAP, player);
+        menu.clicked(0, 4, ClickType.SWAP, player);
         step(helper, hopper, menu, 10, 0, "moving back from the hotbar");
         menu.setCarried(new ItemStack(Items.APPLE, 1));
-        menu.clicked(HOTBAR + 8, 0, ContainerInput.PICKUP_ALL, player); // double-click collects from all slots
+        menu.clicked(HOTBAR + 8, 0, ClickType.PICKUP_ALL, player); // double-click collects from all slots
         step(helper, hopper, menu, 0, 11, "collecting with a double-click");
         helper.succeed();
     }

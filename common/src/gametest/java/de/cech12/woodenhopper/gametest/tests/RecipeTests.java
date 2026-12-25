@@ -4,8 +4,8 @@ import de.cech12.woodenhopper.Constants;
 import de.cech12.woodenhopper.gametest.TestUtils;
 import de.cech12.woodenhopper.gametest.WoodenHopperGameTests;
 import net.minecraft.advancements.AdvancementHolder;
-import net.minecraft.advancements.triggers.InventoryChangeTrigger;
-import net.minecraft.advancements.triggers.RecipeUnlockedTrigger;
+import net.minecraft.advancements.criterion.InventoryChangeTrigger;
+import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -48,7 +48,7 @@ public final class RecipeTests {
 
     private static ItemStack craft(GameTestHelper helper, CraftingInput input) {
         return helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel())
-                .map(recipe -> recipe.value().assemble(input)).orElse(ItemStack.EMPTY);
+                .map(recipe -> recipe.value().assemble(input, helper.getLevel().registryAccess())).orElse(ItemStack.EMPTY);
     }
 
     /** Regression 1.20.4-2.2.0.1, 1.21.1-3.2.0.0: every kind of planks and every wooden chest work on every loader. */

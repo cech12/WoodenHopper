@@ -5,6 +5,9 @@ import de.cech12.woodenhopper.inventory.WoodenHopperContainer;
 import de.cech12.woodenhopper.platform.Services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.entity.Entity;
@@ -12,6 +15,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.HopperBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -90,6 +94,20 @@ public abstract class WoodenHopperBlockEntity extends RandomizableContainerBlock
     @NotNull
     protected AbstractContainerMenu createMenu(int id, @NotNull Inventory player) {
         return new WoodenHopperContainer(id, player, this);
+    }
+
+    @Override
+    public void clearContent() {
+        //getItems returns a new list on Forge and NeoForge, so changes of it have no effect
+        this.setItems(NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY));
+    }
+
+    @Override
+    protected void applyImplicitComponents(@NotNull DataComponentGetter components) {
+        super.applyImplicitComponents(components);
+        NonNullList<ItemStack> stacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
+        components.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(stacks);
+        this.setItems(stacks);
     }
 
     public void setTransferCooldown(int ticks) {
@@ -183,7 +201,9 @@ public abstract class WoodenHopperBlockEntity extends RandomizableContainerBlock
 
     protected void updateHopper(Supplier<Boolean> p_200109_1_) {
         if (this.level != null && !this.level.isClientSide()) {
-            if (this.isNotOnTransferCooldown() && this.getBlockState().getValue(HopperBlock.ENABLED)) {
+            //use the state of the level, because the cached state of the block entity is outdated after placing the hopper
+            BlockState state = this.level.getBlockState(this.worldPosition);
+            if (this.isNotOnTransferCooldown() && state.getOptionalValue(HopperBlock.ENABLED).orElse(false)) {
                 boolean flag = false;
                 if (!this.isEmpty()) {
                     flag = this.transferItemsOut();
@@ -239,6 +259,9 @@ public abstract class WoodenHopperBlockEntity extends RandomizableContainerBlock
             flag = true;
             itemEntity.remove(Entity.RemovalReason.DISCARDED);
         } else {
+            if (itemstack1.getCount() < itemEntity.getItem().getCount()) {
+                this.setChanged();
+            }
             itemEntity.setItem(itemstack1);
         }
         return flag;

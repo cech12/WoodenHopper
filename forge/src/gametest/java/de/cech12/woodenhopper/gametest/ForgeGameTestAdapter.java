@@ -7,7 +7,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.fml.common.Mod;
@@ -19,6 +22,8 @@ import net.minecraftforge.registries.RegisterEvent;
 import java.lang.reflect.Field;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.BiFunction;
 
 /**
  * Thin Forge adapter for the common game tests. Only part of the gametest source set, which is loaded as separate
@@ -116,6 +121,11 @@ public final class ForgeGameTestAdapter implements IGameTestPlatform {
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Cannot access the config", e);
         }
+    }
+
+    @Override
+    public <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(BiFunction<BlockPos, BlockState, T> factory, Block block) {
+        return new BlockEntityType<>(factory::apply, Set.of(block));
     }
 
 }

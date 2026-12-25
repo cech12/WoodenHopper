@@ -1,8 +1,6 @@
 package de.cech12.woodenhopper.gametest.tests;
 
 import de.cech12.woodenhopper.blockentity.WoodenHopperBlockEntity;
-import de.cech12.woodenhopper.gametest.KnownIssues;
-import de.cech12.woodenhopper.gametest.Platforms;
 import de.cech12.woodenhopper.gametest.TestUtils;
 import de.cech12.woodenhopper.gametest.WoodenHopperGameTests;
 import de.cech12.woodenhopper.platform.Services;
@@ -20,7 +18,6 @@ import net.minecraft.world.level.block.ComparatorBlock;
 import net.minecraft.world.level.block.entity.ComparatorBlockEntity;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.Set;
 
 /**
  * Picking up item entities that lie above the hopper or fall into it.
@@ -87,8 +84,8 @@ public final class PickupTests {
                     item.discard();
                 })
                 .thenIdle(10)
-                .thenExecute(() -> KnownIssues.run(helper, "KI-5: partly picked up stacks do not mark the hopper as changed", Set.of(Platforms.FORGE, Platforms.NEOFORGE),
-                        () -> helper.assertValueEqual(comparatorSignal(helper, comparatorPos), 15, "comparator signal of a full hopper")));
+                .thenExecute(() -> helper.assertValueEqual(comparatorSignal(helper, comparatorPos), 15, "comparator signal of a full hopper"))
+                .thenSucceed();
     }
 
     private static int comparatorSignal(GameTestHelper helper, BlockPos pos) {

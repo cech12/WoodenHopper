@@ -6,7 +6,8 @@ import de.cech12.woodenhopper.inventory.WoodenHopperContainer;
 import de.cech12.woodenhopper.platform.FabricConfigHelper;
 import me.shedaniel.autoconfig.AutoConfig;
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.menu.v1.ExtendedMenuType;
+import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerType;
+import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
@@ -20,9 +21,14 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.BiFunction;
 
 /**
  * Thin Fabric adapter for the common game tests. Only part of the gametest source set (separate test mod).
@@ -98,8 +104,13 @@ public final class FabricGameTestAdapter implements ModInitializer, IGameTestPla
     public WoodenHopperContainer createClientMenu(int containerId, Inventory inventory) {
         MenuType<WoodenHopperContainer> type = Constants.WOODEN_HOPPER_MENU_TYPE.get();
         // the menu type of Fabric needs the opening data that the server sends
-        return ((ExtendedMenuType<WoodenHopperContainer, FabricWoodenHopperMod.HopperData>) type)
+        return ((ExtendedScreenHandlerType<WoodenHopperContainer, FabricWoodenHopperMod.HopperData>) type)
                 .create(containerId, inventory, new FabricWoodenHopperMod.HopperData(false));
+    }
+
+    @Override
+    public <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(BiFunction<BlockPos, BlockState, T> factory, Block block) {
+        return FabricBlockEntityTypeBuilder.create(factory::apply, block).build();
     }
 
 }

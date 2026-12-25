@@ -23,7 +23,6 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jspecify.annotations.Nullable;
 
-import java.util.Set;
 import java.util.function.BiConsumer;
 
 /**
@@ -54,8 +53,8 @@ public final class TestContainers {
 
     /** Registers the block entity types. Must be called after the blocks, while the registry is writable. */
     public static void registerBlockEntityTypes(BiConsumer<Identifier, BlockEntityType<?>> registrar) {
-        registrar.accept(CONTAINER, new BlockEntityType<>(ContainerBlockEntity::new, Set.of(block(CONTAINER))));
-        registrar.accept(WORLDLY_CONTAINER, new BlockEntityType<>(WorldlyContainerBlockEntity::new, Set.of(block(WORLDLY_CONTAINER))));
+        registrar.accept(CONTAINER, GameTestPlatform.INSTANCE.createBlockEntityType(ContainerBlockEntity::new, block(CONTAINER)));
+        registrar.accept(WORLDLY_CONTAINER, GameTestPlatform.INSTANCE.createBlockEntityType(WorldlyContainerBlockEntity::new, block(WORLDLY_CONTAINER)));
     }
 
     /** @return the registered test block with the given id */
