@@ -183,7 +183,9 @@ public abstract class WoodenHopperBlockEntity extends RandomizableContainerBlock
 
     protected void updateHopper(Supplier<Boolean> p_200109_1_) {
         if (this.level != null && !this.level.isClientSide()) {
-            if (this.isNotOnTransferCooldown() && this.getBlockState().getValue(HopperBlock.ENABLED)) {
+            //use the state of the level, because the cached state of the block entity is outdated after placing the hopper
+            BlockState state = this.level.getBlockState(this.worldPosition);
+            if (this.isNotOnTransferCooldown() && state.getOptionalValue(HopperBlock.ENABLED).orElse(false)) {
                 boolean flag = false;
                 if (!this.isEmpty()) {
                     flag = this.transferItemsOut();
@@ -239,6 +241,9 @@ public abstract class WoodenHopperBlockEntity extends RandomizableContainerBlock
             flag = true;
             itemEntity.remove(Entity.RemovalReason.DISCARDED);
         } else {
+            if (itemstack1.getCount() < itemEntity.getItem().getCount()) {
+                this.setChanged();
+            }
             itemEntity.setItem(itemstack1);
         }
         return flag;

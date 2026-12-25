@@ -4,12 +4,15 @@ import de.cech12.woodenhopper.platform.Services;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.Container;
 import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.WorldlyContainerHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -77,6 +80,20 @@ public class NeoForgeWoodenHopperBlockEntity extends WoodenHopperBlockEntity {
             this.inventory.set(0, ItemResource.of(itemsIn.getFirst()), itemsIn.getFirst().getCount());
         }
         //this.setChanged(); //don't set it as changed to be compatible with Canary
+    }
+
+    @Override
+    public void clearContent() {
+        //getItems returns a new list, so changes of it have no effect
+        this.setItems(NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY));
+    }
+
+    @Override
+    protected void applyImplicitComponents(@NotNull DataComponentGetter components) {
+        super.applyImplicitComponents(components);
+        NonNullList<ItemStack> stacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
+        components.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(stacks);
+        this.setItems(stacks);
     }
 
     /**
@@ -261,7 +278,7 @@ public class NeoForgeWoodenHopperBlockEntity extends WoodenHopperBlockEntity {
 
     @Override
     public void onTransfer(int slot, int amountChange, @NotNull TransactionContext transaction) {
-        if (amountChange > 0 && wasEmpty(slot, amountChange)) {
+        if (amountChange > 0 && mayNotTransfer() && wasEmpty(slot, amountChange)) {
             cooldownTimeJournal.updateSnapshots(transaction);
             transferCooldown = (Services.CONFIG.getCooldown());
         }

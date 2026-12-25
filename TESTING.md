@@ -131,8 +131,8 @@ are affected by a known issue (see below).
 | Same outline and collision shape as the vanilla hopper in every direction | `block/has_the_shape_of_a_vanilla_hopper` |
 | Placed like a vanilla hopper: points to the clicked block or down | `block/is_placed_like_a_vanilla_hopper` |
 | Breaking drops the hopper and its content (regression 1.16), in creative mode only the content | `block/drops_itself_and_its_content` |
-| A custom name is kept when the hopper is placed and broken again | `block/drops_with_custom_name` (KI-1) |
-| The drop can be destroyed by explosions | `block/drop_can_be_destroyed_by_explosions` (KI-2) |
+| A custom name is kept when the hopper is placed and broken again | `block/drops_with_custom_name` |
+| The drop can be destroyed by explosions | `block/drop_can_be_destroyed_by_explosions` |
 | Comparator signal follows the fill level | `block/comparator_signal` |
 | Position of the hopper for the pickup area and other mods (`Hopper` interface) | `block/hopper_position` |
 | Listed once in the creative tab "Redstone Blocks" | `item/is_in_redstone_tab` |
@@ -154,21 +154,21 @@ are affected by a known issue (see below).
 | Block entities without inventory do not crash ([#24](https://github.com/cech12/WoodenHopper/issues/24)) | `transfer/ignores_block_entities_without_inventory` |
 | Blocks of other mods that only implement the vanilla container interfaces (1.20.4-2.2.1.0) | `transfer/vanilla_container_blocks_of_other_mods`, `transfer/sided_vanilla_container_blocks_of_other_mods` |
 | Minecarts with chest or hopper, chest boats and rafts (1.19-1.3.0.0) | `transfer/container_entities` |
-| Entities of other mods that only implement the vanilla container interfaces (1.20.6-2.3.0.0) | `transfer/container_entities_of_other_mods`, `transfer/sided_container_entities_of_other_mods` (both KI-6) |
+| Entities of other mods that only implement the vanilla container interfaces (1.20.6-2.3.0.0) | `transfer/container_entities_of_other_mods`, `transfer/sided_container_entities_of_other_mods` |
 | Entities without inventory and dying entities are ignored | `transfer/ignores_other_entities` |
 | A redstone signal stops the hopper | `transfer/redstone_signal_stops_hopper` |
-| A hopper placed next to an active signal is stopped from the beginning | `transfer/hopper_placed_next_to_signal_is_stopped` (KI-9) |
+| A hopper placed next to an active signal is stopped from the beginning | `transfer/hopper_placed_next_to_signal_is_stopped` |
 | A hopper without level does nothing | `transfer/hopper_without_level_does_nothing` |
 | Waits for the configured cooldown between two operations, also in real time | `transfer/waits_for_cooldown`, `transfer/moves_items_in_real_time` |
 | Chained hoppers pass items on with constant speed and lose nothing (in real time) | `transfer/chained_hoppers_share_the_cooldown`, `transfer/hopper_chain_loses_no_items` |
-| A running cooldown that is longer than the configured one is not shortened | `transfer/longer_cooldown_is_kept` (KI-10) |
+| A running cooldown that is longer than the configured one is not shortened | `transfer/longer_cooldown_is_kept` |
 
 ### Picking up items from the world
 
 | Feature | Test(s) |
 |---|---|
 | A whole stack above the hopper is picked up at once, or only the part that fits | `pickup/picks_up_whole_stack`, `pickup/picks_up_only_what_fits` |
-| A comparator notices a partly picked up stack | `pickup/partly_picked_up_stack_updates_comparator` (KI-5) |
+| A comparator notices a partly picked up stack | `pickup/partly_picked_up_stack_updates_comparator` |
 | Items without space stay in the world | `pickup/ignores_items_without_space` |
 | Not through full blocks, except blocks of the tag `minecraft:does_not_block_hoppers` (beehives) | `pickup/not_through_full_blocks`, `pickup/through_blocks_that_do_not_block_hoppers` |
 | A container above has priority | `pickup/not_with_container_above` |
@@ -189,12 +189,12 @@ are affected by a known issue (see below).
 | Feature | Test(s) |
 |---|---|
 | Opens on right-click with the (custom) name and counts the statistic, does not crash without block entity | `menu/opens_on_right_click`, `menu/does_not_open_without_block_entity` |
-| Spectators can look inside | `menu/spectator_can_look_inside` (KI-11) |
+| Spectators can look inside | `menu/spectator_can_look_inside` |
 | Spectators cannot open a hopper with an unopened loot table | `menu/locked_hopper_does_not_open` |
 | Closes when the player is too far away or the hopper is gone | `menu/closes_when_too_far_away` |
 | The menu that the client creates with the registered menu type has the same slots | `menu/client_menu_has_the_same_slots` |
 | Shift-click into the hopper: empty, same item, partly, full ([#50](https://github.com/cech12/WoodenHopper/issues/50)) | `menu/shift_click_into_hopper`, `menu/shift_click_into_hopper_with_same_item`, `menu/shift_click_into_hopper_partly`, `menu/shift_click_into_full_hopper` |
-| Shift-click out of the hopper: everything, partly, full inventory | `menu/shift_click_out_of_hopper`, `menu/shift_click_out_of_hopper_partly` (KI-8), `menu/shift_click_out_of_hopper_with_full_inventory` |
+| Shift-click out of the hopper: everything, partly, full inventory | `menu/shift_click_out_of_hopper`, `menu/shift_click_out_of_hopper_partly`, `menu/shift_click_out_of_hopper_with_full_inventory` |
 | Normal clicks: take, split, place, add, swap, hotbar key, double-click | `menu/clicks_move_items` |
 
 ### Saving and container methods
@@ -203,9 +203,9 @@ are affected by a known issue (see below).
 |---|---|
 | Content, name and cooldown are saved and loaded, a new hopper has no cooldown | `persistence/content_name_and_cooldown_are_saved`, `persistence/new_hopper_has_no_cooldown` |
 | Loot tables are saved and unpacked by access or by the first operation | `persistence/loot_table_is_saved_and_unpacked`, `persistence/loot_table_is_unpacked_by_operation` |
-| Container methods for other mods (set, remove, too big stacks) | `persistence/container_methods` (KI-7) |
-| The content can be cleared (used by `/clone ... move`, `/setblock`, structures) | `persistence/content_can_be_cleared` (KI-3) |
-| The content is stored in the item components and restored when such an item is placed | `persistence/content_is_stored_in_item`, `persistence/content_is_restored_from_item` (KI-4) |
+| Container methods for other mods (set, remove, too big stacks) | `persistence/container_methods` |
+| The content can be cleared (used by `/clone ... move`, `/setblock`, structures) | `persistence/content_can_be_cleared` |
+| The content is stored in the item components and restored when such an item is placed | `persistence/content_is_stored_in_item`, `persistence/content_is_restored_from_item` |
 
 ### Config options
 
@@ -237,21 +237,7 @@ same correction, so there the tests check the range of the config definition, no
 
 ## Known issues
 
-These bugs were found by the tests and are not fixed yet. Their tests are marked with `KnownIssues`.
-
-| Id | Loader | Bug | Cause |
-|---|---|---|---|
-| KI-1 | all | A renamed hopper loses its name when it is broken | `loot_table/blocks/wooden_hopper.json` uses the old keys `functions`/`function`, which Minecraft 26.3 ignores (vanilla: `modifier`/`type`, `copy_components`) |
-| KI-2 | all | The hopper item always survives explosions | Same file: old key `conditions` (vanilla: `condition`/`type`) |
-| KI-3 | Forge, NeoForge | `clearContent` does nothing. Vanilla calls it e.g. for `/clone`, `/setblock` and structures before the block is replaced (effect there not tested) | `getItems()` returns a new list, changes of the list are lost |
-| KI-4 | Forge, NeoForge | The content of a hopper item (component `minecraft:container`) is lost when it is placed | Same as KI-3 (`applyImplicitComponents` fills this list) |
-| KI-5 | Forge, NeoForge | After picking up a part of a stack comparators are not updated and the chunk is not marked as changed | `captureItem` does not call `setChanged` for partial pickups; the Fabric inventory does it itself |
-| KI-6 | Fabric | The game crashes if an entity of another mod that is a `Container`, but no `ContainerEntity`, is above or in front of the hopper | Cast to `ContainerEntity` in `FabricWoodenHopperBlockEntity#getItemHandler` |
-| KI-7 | Fabric, Forge | `setItem` does not limit too big stacks to the stack size of the item (only with commands or other mods) | Fabric only limits to `getMaxStackSize()` (99), Forge not at all |
-| KI-8 | NeoForge | Shift-click out of the hopper duplicates items if only a part fits into the player inventory | `getItem` returns a copy, so the reduced stack is not written back (related to [#50](https://github.com/cech12/WoodenHopper/issues/50)) |
-| KI-9 | all | A hopper placed next to an active redstone signal keeps working until its block state changes or the chunk is reloaded | `updateHopper` uses the cached block state of the block entity, which is outdated after placing; vanilla uses the state of the level |
-| KI-10 | NeoForge | A running cooldown longer than the configured one is shortened when the empty hopper gets an item | `onTransfer` does not check `mayNotTransfer()` |
-| KI-11 | Fabric | The right-click of a spectator on the hopper throws an exception and does not open it | Vanilla opens the block entity itself for spectators, but the extended menu type of the mod needs an `ExtendedMenuProvider` |
+None. Bugs that are found by a test and not fixed yet are listed here, and their tests are marked with `KnownIssues`.
 
 ## Code coverage
 
@@ -260,15 +246,14 @@ Every `runGameTestServer` run measures the coverage of the mod classes with JaCo
 
 | Loader | Lines | Instructions | Branches |
 |---|---|---|---|
-| Fabric | 95.9% | 97.1% | 86.8% |
-| Forge | 98.2% | 98.5% | 89.2% |
-| NeoForge | 98.6% | 98.3% | 86.2% |
+| Fabric | 98.2% | 98.7% | 89.2% |
+| Forge | 99.1% | 99.4% | 89.9% |
+| NeoForge | 99.4% | 99.3% | 87.5% |
 
 Not measured: the client classes (`client`, `compat`) and the mixin (its code runs inside a Minecraft class; the
 shift-click tests check its behavior). The rest cannot be reached in a game test:
 
 - client side branches (`level.isClientSide()`, screen registration on Forge)
-- `setItems` and, on Fabric, `WoodenHopperBlock#useWithoutItem` (overridden) are never called
 - branches for more than one slot, and defensive checks that are always true or false (e.g. `canPlaceItem`, a block
   entity that is missing although the block has one)
 - on Fabric the fallback for vanilla containers without `ItemStorage` (the Fabric API already handles all of them)
