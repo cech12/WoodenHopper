@@ -4,8 +4,6 @@ import de.cech12.woodenhopper.block.ForgeWoodenHopperItemHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.component.DataComponentGetter;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.WorldlyContainer;
@@ -13,7 +11,6 @@ import net.minecraft.world.WorldlyContainerHolder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -80,20 +77,6 @@ public class ForgeWoodenHopperBlockEntity extends WoodenHopperBlockEntity {
             this.inventory.setStackInSlot(0, itemsIn.getFirst());
         }
         //this.setChanged(); //don't set it as changed to be compatible with Canary
-    }
-
-    @Override
-    public void clearContent() {
-        //getItems returns a new list, so changes of it have no effect
-        this.setItems(NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY));
-    }
-
-    @Override
-    protected void applyImplicitComponents(@NotNull DataComponentGetter components) {
-        super.applyImplicitComponents(components);
-        NonNullList<ItemStack> stacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
-        components.getOrDefault(DataComponents.CONTAINER, ItemContainerContents.EMPTY).copyInto(stacks);
-        this.setItems(stacks);
     }
 
     /**
