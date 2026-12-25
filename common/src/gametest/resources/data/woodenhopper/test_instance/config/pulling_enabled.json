@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "woodenhopper:config/pulling_enabled",
+  "environment": "woodenhopper:default",
+  "structure": "woodenhopper:platform",
+  "max_ticks": 100
+}

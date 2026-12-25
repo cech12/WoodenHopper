@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "woodenhopper:pickup/ignores_items_without_space",
+  "environment": "woodenhopper:default",
+  "structure": "woodenhopper:platform",
+  "max_ticks": 100
+}

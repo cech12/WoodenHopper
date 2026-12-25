@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "woodenhopper:config/default_values_while_not_loaded",
+  "environment": "woodenhopper:dynamic",
+  "structure": "woodenhopper:platform",
+  "max_ticks": 100
+}
