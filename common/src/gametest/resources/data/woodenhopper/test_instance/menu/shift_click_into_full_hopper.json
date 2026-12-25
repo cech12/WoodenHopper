@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "woodenhopper:menu/shift_click_into_full_hopper",
+  "environment": "woodenhopper:default",
+  "structure": "woodenhopper:platform",
+  "max_ticks": 100
+}
