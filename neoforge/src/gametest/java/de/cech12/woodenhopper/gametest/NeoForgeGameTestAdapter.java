@@ -7,6 +7,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.config.IConfigSpec;
@@ -20,6 +24,8 @@ import net.neoforged.neoforge.transfer.transaction.Transaction;
 import java.lang.reflect.Field;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.BiFunction;
 
 /**
  * Thin NeoForge adapter for the common game tests. Only part of the gametest source set.
@@ -112,6 +118,11 @@ public final class NeoForgeGameTestAdapter implements IGameTestPlatform {
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Cannot access the config", e);
         }
+    }
+
+    @Override
+    public <T extends BlockEntity> BlockEntityType<T> createBlockEntityType(BiFunction<BlockPos, BlockState, T> factory, Block block) {
+        return new BlockEntityType<>(factory::apply, Set.of(block));
     }
 
 }
