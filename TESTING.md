@@ -204,7 +204,7 @@ are affected by a known issue (see below).
 | Content, name and cooldown are saved and loaded, a new hopper has no cooldown | `persistence/content_name_and_cooldown_are_saved`, `persistence/new_hopper_has_no_cooldown` |
 | Loot tables are saved and unpacked by access or by the first operation | `persistence/loot_table_is_saved_and_unpacked`, `persistence/loot_table_is_unpacked_by_operation` |
 | Container methods for other mods (set, remove, too big stacks) | `persistence/container_methods` |
-| The content can be cleared (used by `/clone ... move`, `/setblock`, structures) | `persistence/content_can_be_cleared` |
+| The content can be cleared by other mods | `persistence/content_can_be_cleared` |
 | The content is stored in the item components and restored when such an item is placed | `persistence/content_is_stored_in_item`, `persistence/content_is_restored_from_item` |
 
 ### Config options
