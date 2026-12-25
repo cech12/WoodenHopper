@@ -21,7 +21,7 @@ The sister mod Brick Hopper shares most of the code; a bug found here usually ex
 - `scripts/` - harmless log lines of the server start test (`server-starttest.allowlist`). The script is shared and
   lives in cech12/MinecraftModActions; it reads the dependencies from the mod metadata and tests with the build and
   the minimum versions (weekly also with the newest versions, `server-starttest-newest.yml`; scheduled runs only
-  happen on the default branch `26.x`, on older version branches start it manually).
+  happen on the default branch `26.x`, on this branch start it manually).
 - Integrations: Cloth Config (required) and ModMenu (optional) on Fabric only.
 
 ## Build and test
@@ -42,7 +42,7 @@ and game tests in one job, then the server start test, for every loader on every
 - All versions live in `gradle.properties`. Every new field must also be added to the `expandProps` map in
   `buildSrc/src/main/groovy/multiloader-common.gradle`.
 - One branch per Minecraft version, the default branch is `26.x`.
-- `CHANGELOG.md` follows Keep a Changelog, version scheme `<MC version>-<mod version>` (e.g. `26.3-4.2.1.0`).
+- `CHANGELOG.md` follows Keep a Changelog, version scheme `<MC version>-<mod version>` (e.g. `26.2-4.1.0.2`).
   Bugfix entries look like "... (thanks to X for the report) #N".
 - Every new feature or bugfix gets a game test (bugfixes as regression test that names the issue), and the feature
   table in `TESTING.md` is updated. Check that the new test fails when the feature is broken.

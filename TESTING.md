@@ -242,7 +242,7 @@ None. Bugs that are found by a test and not fixed yet are listed here, and their
 ## Code coverage
 
 Every `runGameTestServer` run measures the coverage of the mod classes with JaCoCo and prints it. The html report is in
-`<loader>/build/reports/jacoco/gametest/html/index.html`. State of 26.3-4.2.1.0:
+`<loader>/build/reports/jacoco/gametest/html/index.html`. State of 26.2-4.1.0.2:
 
 | Loader | Lines | Instructions | Branches |
 |---|---|---|---|
