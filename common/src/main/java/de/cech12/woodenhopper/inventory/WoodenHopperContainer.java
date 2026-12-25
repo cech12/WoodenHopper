@@ -59,7 +59,8 @@ public class WoodenHopperContainer extends AbstractContainerMenu {
             if (itemstack1.isEmpty()) {
                 slot.setByPlayer(ItemStack.EMPTY);
             } else {
-                slot.setChanged();
+                //slot.setChanged() is not enough, because getItem can return a copy of the stack (NeoForge)
+                slot.set(itemstack1);
             }
         }
 
