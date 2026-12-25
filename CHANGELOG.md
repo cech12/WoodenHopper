@@ -5,7 +5,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) a
 
 ## [Unreleased]
 ### Fixed
-- `clearContent` did nothing (used e.g. by `/clone` and `/setblock`) and the content of a hopper item was lost when it was placed (Forge, NeoForge) #62
+- `clearContent` did nothing (only used by other mods) and the content of a hopper item was lost when it was placed (Forge, NeoForge) #62
 - comparators were not updated when only a part of a dropped stack was picked up (Forge, NeoForge) #63
 - crash next to entities of other mods that only implement the vanilla container interface (Fabric/Quilt) #64
 - too big stacks were not limited to the stack size of the item (Fabric/Quilt, Forge) #65

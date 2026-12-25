@@ -150,7 +150,7 @@ public final class PersistenceTests {
         helper.succeed();
     }
 
-    /** The content can be cleared, which /clone, /setblock and structures do before they replace the block. */
+    /** Other mods can clear the content. */
     public static void contentCanBeCleared(GameTestHelper helper) {
         WoodenHopperBlockEntity hopper = TestUtils.placeHopper(helper);
         hopper.setItem(0, new ItemStack(Items.APPLE, 10));

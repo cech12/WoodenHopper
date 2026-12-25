@@ -18,7 +18,6 @@ import net.minecraft.world.level.block.ComparatorBlock;
 import net.minecraft.world.level.block.entity.ComparatorBlockEntity;
 import net.minecraft.world.phys.Vec3;
 
-
 /**
  * Picking up item entities that lie above the hopper or fall into it.
  */
