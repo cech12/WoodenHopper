@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "woodenhopper:pickup/picks_up_whole_stack",
+  "environment": "woodenhopper:default",
+  "structure": "woodenhopper:platform",
+  "max_ticks": 100
+}

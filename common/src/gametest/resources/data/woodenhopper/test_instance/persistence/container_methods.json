@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "woodenhopper:persistence/container_methods",
+  "environment": "woodenhopper:default",
+  "structure": "woodenhopper:platform",
+  "max_ticks": 100
+}

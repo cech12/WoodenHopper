@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "woodenhopper:config/cooldown_below_minimum_is_limited",
+  "environment": "woodenhopper:cooldown_below_minimum",
+  "structure": "woodenhopper:platform",
+  "max_ticks": 100
+}
