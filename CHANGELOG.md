@@ -3,7 +3,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) and this project adheres to [this versioning scheme](https://gist.github.com/cech12/69319028e88c50349a6b044000a6607b).
 
-## [Unreleased]
+## [26.3-4.2.1.1] - 2026-12-26
 ### Fixed
 - renamed wooden hoppers lost their name when they were broken and the item always survived explosions #61
 - `clearContent` did nothing (only used by other mods) and the content of a hopper item was lost when it was placed (Forge, NeoForge) #62
