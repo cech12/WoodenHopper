@@ -3,6 +3,18 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) and this project adheres to [this versioning scheme](https://gist.github.com/cech12/69319028e88c50349a6b044000a6607b).
 
+## [Unreleased]
+### Fixed
+- renamed wooden hoppers lost their name when they were broken and the item always survived explosions #61
+- `clearContent` did nothing (only used by other mods) and the content of a hopper item was lost when it was placed (Forge, NeoForge) #62
+- comparators were not updated when only a part of a dropped stack was picked up (Forge, NeoForge) #63
+- crash next to entities of other mods that only implement the vanilla container interface (Fabric/Quilt) #64
+- too big stacks were not limited to the stack size of the item (Fabric/Quilt, Forge) #65
+- shift-click out of the hopper duplicated items if only a part fitted into the player inventory (NeoForge) #66
+- a hopper placed next to an active redstone signal kept working #67
+- a running cooldown that is longer than the configured one was shortened when the empty hopper got an item (NeoForge) #68
+- the right-click of a spectator threw an exception instead of opening the hopper (Fabric/Quilt) #69
+
 ## [26.3-4.2.1.0] - 2026-10-01
 ### Changed
 - updated to NeoForge 26.3.0.37-beta
