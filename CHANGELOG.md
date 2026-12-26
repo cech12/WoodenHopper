@@ -3,7 +3,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) and this project adheres to [this versioning scheme](https://gist.github.com/cech12/69319028e88c50349a6b044000a6607b).
 
-## [Unreleased]
+## [1.21.11-3.8.0.3] - 2026-12-26
 ### Fixed
 - `clearContent` did nothing (only used by other mods) and the content of a hopper item was lost when it was placed (Forge, NeoForge) #62
 - comparators were not updated when only a part of a dropped stack was picked up (Forge, NeoForge) #63
