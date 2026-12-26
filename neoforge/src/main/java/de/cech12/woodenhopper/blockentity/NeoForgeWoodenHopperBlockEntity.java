@@ -261,7 +261,7 @@ public class NeoForgeWoodenHopperBlockEntity extends WoodenHopperBlockEntity {
 
     @Override
     public void onTransfer(int slot, int amountChange, @NotNull TransactionContext transaction) {
-        if (amountChange > 0 && wasEmpty(slot, amountChange)) {
+        if (amountChange > 0 && mayNotTransfer() && wasEmpty(slot, amountChange)) {
             cooldownTimeJournal.updateSnapshots(transaction);
             transferCooldown = (Services.CONFIG.getCooldown());
         }

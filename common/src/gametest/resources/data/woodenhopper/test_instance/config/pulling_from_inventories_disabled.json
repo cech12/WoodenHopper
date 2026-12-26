@@ -1,0 +1,7 @@
+{
+  "type": "minecraft:function",
+  "function": "woodenhopper:config/pulling_from_inventories_disabled",
+  "environment": "woodenhopper:no_pull_from_inventories",
+  "structure": "woodenhopper:platform",
+  "max_ticks": 100
+}
