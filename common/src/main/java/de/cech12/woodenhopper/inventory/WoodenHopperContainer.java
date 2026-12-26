@@ -19,7 +19,7 @@ public class WoodenHopperContainer extends AbstractContainerMenu {
         checkContainerSize(inventory, 1);
         inventory.startOpen(playerInventory.player);
         //hopper slot
-        this.addSlot(new Slot(inventory, 0, 80, 20));
+        this.addSlot(new Slot(inventory, 0, 80, 20, Slot.Section.CONTAINER));
         //inventory
         this.addStandardInventorySlots(playerInventory, 8, 51);
     }
