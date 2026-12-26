@@ -1,0 +1,6 @@
+{
+  "type": "woodenhopper:config",
+  "cooldown": 16,
+  "pull_items_from_world": false,
+  "pull_items_from_inventories": false
+}
