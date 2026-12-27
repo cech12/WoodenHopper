@@ -20,7 +20,7 @@ import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HopperBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -71,7 +71,7 @@ public final class BlockTests {
         TestUtils.placeHopper(helper);
         BlockState state = helper.getBlockState(HOPPER);
         helper.assertValueEqual(state.getDestroySpeed(helper.getLevel(), helper.absolutePos(HOPPER)), 2.5F, "hardness");
-        helper.assertTrue(state.getSoundType() == SoundType.WOOD, "no wooden sound");
+        helper.assertTrue(state.getSounds().orElseThrow() == BlockSoundSets.WOOD, "no wooden sound");
         helper.assertTrue(state.getMapColor(helper.getLevel(), helper.absolutePos(HOPPER)) == MapColor.WOOD, "no wooden map color");
         helper.assertTrue(state.is(BlockTags.MINEABLE_WITH_AXE), "not mineable with an axe");
         helper.assertFalse(state.is(BlockTags.MINEABLE_WITH_PICKAXE), "mineable with a pickaxe");
@@ -147,7 +147,7 @@ public final class BlockTests {
         BlockPos pos = HOPPER.below();
         WoodenHopperBlockEntity hopper = helper.getBlockEntity(pos, WoodenHopperBlockEntity.class);
         helper.assertValueEqual(hopper.getDisplayName(), name, "name of the placed hopper");
-        List<ItemStack> drops = Block.getDrops(helper.getBlockState(pos), helper.getLevel(), helper.absolutePos(pos), hopper);
+        List<ItemStack> drops = Block.getDrops(helper.getBlockState(pos), helper.getLevel(), helper.absolutePos(pos), hopper, null, ItemStack.EMPTY);
         helper.assertTrue(drops.size() == 1 && drops.getFirst().is(TestUtils.hopperItem()), "drops: " + drops);
         helper.assertTrue(name.equals(drops.getFirst().get(DataComponents.CUSTOM_NAME)), "the dropped hopper is named " + drops.getFirst().getHoverName().getString());
         helper.succeed();
